@@ -91,7 +91,7 @@ edit.replay of [doc, [{"key":"h","shift":1},{"key":"i"}]]
 print of (edit.to_text of doc)      # -> Hi
 ```
 
-With the pinned EigenScript `v0.48.0`, a value's first observer report is
+With the pinned EigenScript (the tag in `.github/workflows/test.yml`), a value's first observer report is
 `equilibrium` (not `improving`):
 
 ```eigenscript
