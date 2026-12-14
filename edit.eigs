@@ -59,16 +59,16 @@ define new_doc() as:
 
 define insert_str(doc, s) as:
     local line is doc.lines[doc.cy]
-    local head is substr of [line, 0, doc.cx]
-    local tail is substr of [line, doc.cx, (len of line) - doc.cx]
+    local head is line[:doc.cx]
+    local tail is line[doc.cx:]
     set_at of [doc.lines, doc.cy, head + s + tail]
     doc.cx is doc.cx + (len of s)
     return doc
 
 define newline(doc) as:
     local line is doc.lines[doc.cy]
-    local head is substr of [line, 0, doc.cx]
-    local tail is substr of [line, doc.cx, (len of line) - doc.cx]
+    local head is line[:doc.cx]
+    local tail is line[doc.cx:]
     set_at of [doc.lines, doc.cy, head]
     list_insert_at of [doc.lines, doc.cy + 1, tail]
     doc.cy is doc.cy + 1
@@ -78,8 +78,8 @@ define newline(doc) as:
 define backspace(doc) as:
     if doc.cx > 0:
         local line is doc.lines[doc.cy]
-        local head is substr of [line, 0, doc.cx - 1]
-        local tail is substr of [line, doc.cx, (len of line) - doc.cx]
+        local head is line[:doc.cx - 1]
+        local tail is line[doc.cx:]
         set_at of [doc.lines, doc.cy, head + tail]
         doc.cx is doc.cx - 1
     elif doc.cy > 0:
@@ -94,8 +94,8 @@ define backspace(doc) as:
 define delete_fwd(doc) as:
     local line is doc.lines[doc.cy]
     if doc.cx < (len of line):
-        local head is substr of [line, 0, doc.cx]
-        local tail is substr of [line, doc.cx + 1, (len of line) - doc.cx - 1]
+        local head is line[:doc.cx]
+        local tail is line[doc.cx + 1:]
         set_at of [doc.lines, doc.cy, head + tail]
     elif doc.cy < (len of doc.lines) - 1:
         local nxt is doc.lines[doc.cy + 1]
@@ -184,7 +184,7 @@ define draw_frame(doc) as:
     for i in range of (len of doc.lines):
         gfx_text of [pad, y, doc.lines[i], 220, 220, 230, 2]
         y is y + lh
-    local caret_prefix is substr of [doc.lines[doc.cy], 0, doc.cx]
+    local caret_prefix is doc.lines[doc.cy][:doc.cx]
     # Sit the caret in the blank gap just BEFORE the character at the
     # cursor (glyphs are left-aligned in the cell, gap on the right), so
     # it never paints over — and never nibbles — the glyph it marks.
