@@ -33,7 +33,7 @@ jobs:
     # The render path is a UI, so a model byte-diff is not enough: this job
     # renders through the real draw_frame in a window and decodes the pixels
     # back to text, asserting they equal the headless model (and that a
-    # planted render bug is caught). Needs the gfx build + a virtual display.
+    # planted render bug is caught). Needs the hosted release + a virtual display.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,10 +43,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y xvfb x11-apps xdotool python3-pil libsdl2-2.0-0 libsdl2-ttf-2.0-0
 
-      - name: Build EigenScript (gfx) from source
+      - name: Build EigenScript (hosted release) from source
         run: |
           git clone --depth 1 --branch phase2-consumers-3 https://github.com/InauguralSystems/EigenScript.git "$RUNNER_TEMP/eigs"
-          make -C "$RUNNER_TEMP/eigs" -s gfx
+          make -C "$RUNNER_TEMP/eigs" -s build
           echo "EIGENSCRIPT=$RUNNER_TEMP/eigs/src/eigenscript" >> "$GITHUB_ENV"
 
       - name: Render-vs-model UI oracle

@@ -15,7 +15,7 @@ does not belong to the OS; the OS is one of its consumers.
 ```sh
 # one-time: build a gfx-capable EigenScript
 git clone https://github.com/InauguralSystems/EigenScript.git
-make -C EigenScript gfx        # dlopens system SDL2 at runtime; no -dev headers needed
+make -C EigenScript build        # dlopens system SDL2 at runtime; no -dev headers needed
 
 # then, in this repo:
 EigenScript/src/eigenscript main.eigs
