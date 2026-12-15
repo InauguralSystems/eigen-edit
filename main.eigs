@@ -1,6 +1,6 @@
 # Standalone launcher for eigen-edit.
 #
-#   make gfx -C <EigenScript>        # once, to get a gfx-capable build
+#   make -C <EigenScript>        # once, to get a gfx-capable build
 #   eigenscript main.eigs            # opens the editor window
 #
 # The editor logic lives in edit.eigs as a pure, importable buffer core;
