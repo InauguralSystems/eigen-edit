@@ -12,12 +12,15 @@ does not belong to the OS; the OS is one of its consumers.
 
 ## Run it standalone
 
+From the root of this checkout, build the same EigenScript release used by
+both jobs in [the CI workflow](.github/workflows/test.yml). When updating
+the release, change the tag in both jobs and in the command below.
+
 ```sh
-# one-time: build a gfx-capable EigenScript
-git clone https://github.com/InauguralSystems/EigenScript.git
+git clone --depth 1 --branch v0.49.2 https://github.com/InauguralSystems/EigenScript.git
 make -C EigenScript build        # dlopens system SDL2 at runtime; no -dev headers needed
 
-# then, in this repo:
+# Start the editor
 EigenScript/src/eigenscript main.eigs
 ```
 
