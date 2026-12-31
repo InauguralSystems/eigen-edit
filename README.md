@@ -52,7 +52,8 @@ A byte-diff against my own expectations is a golden master — it pins
 regressions but can't tell you what *right* looks like. So correctness rests
 on three **independent** checks, each answering a different question:
 
-1. **Model** (`tests/test_smoke.sh`) — replays tapes and byte-diffs `to_text`.
+1. **Model** (`tests/test_smoke.sh`) — replays tapes and checks both the
+   bytes from `to_text` and the final cursor position (zero-based column and row).
    *Self-consistency:* did the buffer logic change? Headless, no display.
 2. **Differential vs a real editor** (`tests/diff_vs_editor.py`) — replays the
    *same* keystrokes through headless **vim** and byte-diffs its saved buffer.
