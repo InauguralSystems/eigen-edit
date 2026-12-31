@@ -5,7 +5,7 @@
 # deterministic replay tape (a list of {key, shift} events — exactly what
 # the gfx front-end feeds it). So we stage the package the way a consumer
 # would, replay a scripted tape onto a fresh document, and byte-diff the
-# resulting buffer text against a known-good expectation. No window, no
+# resulting buffer text and cursor against known-good expectations. No window, no
 # xvfb — the same key sequence reconstructs the same bytes every time.
 set -euo pipefail
 
@@ -31,6 +31,7 @@ define run_case(name, script) as:
     $PKG_NAME.replay of [d, script]
     print of ("BEGIN " + name)
     print of ($PKG_NAME.to_text of d)
+    print of [d.cx, d.cy]
     print of ("END " + name)
 
 # "Hello" with a capital H, newline, "world!" (shifted 1 -> !)
@@ -47,6 +48,16 @@ run_case of ["delete", [{"key":"a"},{"key":"b"},{"key":"c"},{"key":"home"},{"key
 
 # number row with shift produces symbols
 run_case of ["symbols", [{"key":"2","shift":1},{"key":"3","shift":1},{"key":"4","shift":1}]]
+
+# These are editor-specific expectations. For example, vim's normal-mode
+# right arrow does not wrap by default. Check the zero-based [column, row]
+# immediately after moving, before a subsequent edit can hide a bad column.
+run_case of ["right", [{"key":"a"},{"key":"b"},{"key":"home"},{"key":"right"}]]
+run_case of ["end", [{"key":"a"},{"key":"b"},{"key":"home"},{"key":"end"}]]
+run_case of ["wrap", [{"key":"a"},{"key":"b"},{"key":"return"},{"key":"c"},{"key":"d"},{"key":"up"},{"key":"end"},{"key":"right"}]]
+run_case of ["up-clamp", [{"key":"a"},{"key":"return"},{"key":"b"},{"key":"c"},{"key":"up"}]]
+run_case of ["down-clamp", [{"key":"a"},{"key":"b"},{"key":"return"},{"key":"c"},{"key":"up"},{"key":"end"},{"key":"down"}]]
+run_case of ["delete-join", [{"key":"a"},{"key":"b"},{"key":"return"},{"key":"c"},{"key":"d"},{"key":"up"},{"key":"end"},{"key":"delete"}]]
 EOF
 
 cd "$TMP"
@@ -56,19 +67,51 @@ EXPECT="$(cat <<'EOF'
 BEGIN typing
 Hello
 world!
+[6, 1]
 END typing
 BEGIN merge
 ab
+[2, 0]
 END merge
 BEGIN navigate
 aXbc
+[2, 0]
 END navigate
 BEGIN delete
 bc
+[0, 0]
 END delete
 BEGIN symbols
 @#$
+[3, 0]
 END symbols
+BEGIN right
+ab
+[1, 0]
+END right
+BEGIN end
+ab
+[2, 0]
+END end
+BEGIN wrap
+ab
+cd
+[0, 1]
+END wrap
+BEGIN up-clamp
+a
+bc
+[1, 0]
+END up-clamp
+BEGIN down-clamp
+ab
+c
+[1, 1]
+END down-clamp
+BEGIN delete-join
+abcd
+[2, 0]
+END delete-join
 EOF
 )"
 
@@ -79,7 +122,7 @@ if [ "$OUT" != "$EXPECT" ]; then
     diff <(printf '%s\n' "$EXPECT") <(printf '%s\n' "$OUT") || true
     exit 1
 fi
-echo "PASS: eigen-edit buffer core replays byte-exact across 5 tapes"
+echo "PASS: eigen-edit replay matched the expected text and cursor on all tapes"
 
 # The importable surface must not leak private helpers (leading _).
 cat > "$TMP/keys.eigs" <<EOF
